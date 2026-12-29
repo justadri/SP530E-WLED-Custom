@@ -1,0 +1,566 @@
+/*
+ * Grid UI - custom CSS for WLED
+ *
+ * Based on "Grid UI for WLED" by JokerGTS:
+ * https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719
+ * Reworked for justadri/SP530E-WLED-Custom (layout fixes, settings block,
+ * collapsible/pinnable side panels, packed effect sliders).
+ *
+ * Install: WLED → Config → User Interface → tick "Enable custom CSS",
+ * then upload this file under "Custom CSS" (it is saved as /skin.css).
+ */
+
+/* ======================================================================
+   SETTINGS — edit these
+   ====================================================================== */
+:root {
+  /* Primary (accent) colour: top bar, selected items, sliders panel, toasts */
+  --accent: #823CB4;
+
+  /* Background: set --bg to ONE of the options below.
+       inherit          (default) WLED's own background (theme colour or
+                        background image) shows through
+       var(--bg-theme)  this skin's navy
+       var(--bg-dark)   black / dark gray */
+  --bg-theme: #15212F;
+  --bg-dark: #111111;
+  --bg: inherit;
+
+  /* Segments/Presets panel background. Keep it (semi-)opaque so a panel
+     hides the buttons under it when it slides out. With a solid --bg you
+     can set it to the same value, e.g. var(--bg-theme). */
+  --panel-bg: rgba(17, 17, 17, 0.85);
+  --strip-bg: #111111;   /* the collapsed panels' labelled edge strips */
+
+  /* Other colours */
+  --items: #404040;                 /* buttons, list items, inputs */
+  --font-primary: #FFFFFF;
+  --font-secondary: #BBBBBB;
+  --bottom-bg: rgba(0, 0, 0, 0.5);  /* bottom bar and effect sliders panel */
+  --error: #b21;                    /* error toast */
+
+  /* Side panels (PC mode). 1 = pinned open as its own column,
+     0 = collapsed to an edge strip that slides out on hover and stays out
+     while you're typing in it. */
+  --pin-segments: 0;
+  --pin-presets: 0;
+
+  /* Effect sliders per row: 2 or 3 (drops to 1 per row when the panel is
+     narrow). A partly filled row goes at the top, centred. */
+  --slider-cols: 3;
+
+  /* How far below the top the selected effect floats (clears the search box) */
+  --fx-float-top: 62px;
+
+  /* Panel geometry (normally no need to change) */
+  --strip: 32px;      /* width of a collapsed panel's edge strip */
+  --seg-col: 24%;     /* Segments panel width when open */
+  --pre-col: 25%;     /* Presets panel width when open */
+  --colors-w: max(28%, 280px);  /* Colors column (fits the colour wheel) */
+  --seg-space: calc(var(--strip) + var(--pin-segments) * (var(--seg-col) - var(--strip)));
+  --pre-space: calc(var(--strip) + var(--pin-presets) * (var(--pre-col) - var(--strip)));
+
+  /* WLED variables this skin overrides */
+  --c-f: var(--font-primary) !important;
+  --c-b: var(--font-secondary) !important;
+  --c-c: var(--font-secondary) !important;
+  --c-d: var(--font-secondary) !important;
+  --n: 3 !important;
+}
+
+/* ======================================================================
+   Colours
+   ====================================================================== */
+body #sliders > div[class],
+body #toast,
+body #top,
+body .lstI.selected {
+  background: var(--accent);
+}
+
+body #Effects > #sliders,
+body #bot {
+  background: var(--bottom-bg);
+}
+
+body .tabcontent {
+  background: var(--bg);
+}
+
+body .tab button.active > p {
+  color: var(--c-f);
+}
+
+/* show the effect flag icons (🎨 ⋮ ▦ ♪ ♫) in colour */
+body .lstIname {
+  filter: none;
+  -webkit-filter: none;
+}
+
+body #toast {
+  padding: 22px 0;
+  width: 30vw;
+  border-radius: 26px;
+  box-shadow: 0 0 14px 0 #000;
+}
+
+body #toast.error {
+  background: var(--error);
+}
+
+body #Segments #segcont .lstI:hover,
+body #fxlist > .lstI:hover,
+body #pallist .lstI:hover,
+body > div[class] input[type=number]:focus,
+body > div[class] input[type=number]:hover,
+body > div[class] input[type=text]:focus,
+body > div[class] input[type=text]:hover {
+  background: var(--items);
+  filter: brightness(130%);
+}
+
+body #Segments #segcont .lstI.selected:hover,
+body #fxlist .lstI.selected:hover,
+html body #pallist .lstI.selected:hover,
+html body .lstI.selected:hover {
+  background: var(--accent);
+  filter: brightness(130%);
+}
+
+body .lstI.selected,
+body .lstI.sticky {
+  box-shadow: 0 0 10px 4px var(--items);
+}
+
+body .checkmark,
+body .lstI,
+body .radiomark,
+body > div[class] input[type=number],
+body > div[class] input[type=text] {
+  background: var(--items);
+  transition: .2s;
+}
+
+body .fnd input[type=text] {
+  filter: brightness(75%);
+}
+
+body .tab button.active {
+  background: var(--items) !important;
+}
+
+/* ======================================================================
+   Layout
+   ====================================================================== */
+body .lstI.selected {
+  bottom: 10px;
+}
+
+body .staytop {
+  top: 10px;
+}
+
+body input[type=range] {
+  margin-top: 2px;
+}
+
+body .sliderdisplay {
+  top: 15px;
+}
+
+body .slider-icon {
+  bottom: 4px;
+}
+
+body #pall {
+  font-size: 21px;
+  margin-top: 10px;
+}
+
+body #pallist .lstI.selected {
+  top: 62px;
+}
+
+body #fxlist > .lstI.sticky,
+body #pallist .lstI.sticky {
+  top: unset;
+}
+
+body #palw {
+  max-width: unset;
+  width: 100%;
+}
+
+/* Palette list: same treatment as the effect list. Buttons wrap in rows,
+   each at least as wide as its name, stretching to fill the row; a name
+   too long for the whole column is clipped with … */
+body #pallist {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 20px 4%;
+  padding: 10px;
+}
+
+body #pallist > .lstI {
+  flex: 1 0 auto;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+}
+
+body #pallist .lstIcontent {
+  padding-left: 40px;   /* room for the radio button */
+  padding-right: 18px;
+}
+
+body #pallist .lstIname {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body #Colors {
+  width: var(--colors-w);
+}
+
+body #Effects {
+  width: calc(100% - var(--colors-w) - var(--seg-space) - var(--pre-space));
+}
+
+body #modeLabel {
+  font-size: 22px;
+}
+
+body #fxFind {
+  margin: 0 5%;
+  width: 90%;
+  max-width: unset;
+}
+
+body #Effects > #sliders,
+body #fx {
+  margin: 0;
+  max-width: unset;
+}
+
+/* Effect list: buttons wrap in rows and each one is at least as wide as
+   its name plus its flag icons, so nothing gets cut off. Buttons in a row
+   stretch to fill it. */
+body #fxlist {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 25px 2%;
+  padding: 25px 2% 180px;
+}
+
+body #fxlist > .lstI {
+  flex: 1 0 auto;
+  width: auto;
+  max-width: 100%;
+  min-height: 42px;
+  margin: 0;
+}
+
+body #fxlist .lstIcontent {
+  padding-left: 40px;   /* room for the radio button (shown at >= 1920px) */
+  padding-right: 18px;
+}
+
+/* names never wrap; one too long for the whole column is clipped with … */
+body #fxlist .lstIname {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Selected effect floats at its normal size and place in its row: it
+   sticks below the search box when scrolled past, and above the sliders
+   panel when it's further down the list (WLED sets that bottom offset
+   itself), the same way the selected palette does. */
+body #fxlist .lstI.selected {
+  position: sticky;
+  top: var(--fx-float-top);
+  z-index: 1;
+}
+
+/* Effect sliders panel: sits at the bottom of the screen, sliders in their
+   normal order (left to right, top to bottom) with no gaps for sliders an
+   effect doesn't use (WLED hides those). When the count doesn't fill the
+   rows, the spare space goes in the top row and its sliders are centred.
+   The effect options pill (checkboxes) is sized and packed like a slider,
+   after the sliders. */
+body #Effects > #sliders {
+  --slot: calc((100% - (var(--slider-cols) - 1) * 12px) / var(--slider-cols));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px 12px;
+  container-type: inline-size;
+  position: fixed;
+  min-width: 0;
+  width: calc(100% - var(--colors-w) - var(--seg-space) - var(--pre-space) - 12px);
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border-radius: 26px 26px 0 0;
+}
+
+body #sliders > .slider,
+body #sliders > #fxopt {
+  flex: 0 0 var(--slot);
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  z-index: 0;
+}
+
+body #sliders > #fxopt {
+  /* same height as a slider pill, checkboxes centred */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 32px;
+  padding: 0 8px;
+}
+
+body #sliders > #fxopt.fade {
+  display: none;   /* no options: don't leave an empty slot */
+}
+
+/* Partly filled top row: the first one or two shown items get side margins
+   that centre them and push the rest onto the next rows. Shown items are
+   sliders without .hide and the options pill without .fade. */
+@container style(--slider-cols: 2) {
+  /* odd count: the first item sits alone, centred */
+  body #sliders > :nth-child(1 of .slider:not(.hide), #fxopt:not(.fade)):nth-last-child(2n+1 of .slider:not(.hide), #fxopt:not(.fade)) {
+    margin-left: calc((var(--slot) + 12px) / 2);
+    margin-right: calc((var(--slot) + 12px) / 2);
+  }
+}
+
+@container style(--slider-cols: 3) {
+  /* 1 left over: the first item sits alone, centred */
+  body #sliders > :nth-child(1 of .slider:not(.hide), #fxopt:not(.fade)):nth-last-child(3n+1 of .slider:not(.hide), #fxopt:not(.fade)) {
+    margin-left: calc(var(--slot) + 12px);
+    margin-right: calc(var(--slot) + 12px);
+  }
+
+  /* 2 left over: the first two sit together, centred */
+  body #sliders > :nth-child(1 of .slider:not(.hide), #fxopt:not(.fade)):nth-last-child(3n+2 of .slider:not(.hide), #fxopt:not(.fade)) {
+    margin-left: calc((var(--slot) + 12px) / 2);
+  }
+
+  body #sliders > :nth-child(2 of .slider:not(.hide), #fxopt:not(.fade)):nth-last-child(3n+1 of .slider:not(.hide), #fxopt:not(.fade)) {
+    margin-right: calc((var(--slot) + 12px) / 2);
+  }
+}
+
+/* narrow panel: one per row */
+@container (max-width: 520px) {
+  body #sliders > .slider,
+  body #sliders > #fxopt {
+    flex-basis: 100%;
+    margin: 0 !important;
+  }
+}
+
+body #sliders .sliderwrap {
+  width: 99%;
+  max-width: none;   /* tracks fill the pill (WLED caps them at 230px) */
+}
+
+body .filter.fchkl {
+  text-align: center;
+}
+
+body #sliders > div > .tooltiptext {
+  bottom: 115%;
+}
+
+/* Segments and Presets: side panels on the right. Collapsed, each shows a
+   labelled edge strip and slides out on hover. It stays out while you're
+   typing in one of its text/number fields or a dropdown is open, and
+   collapses again once the mouse leaves. Pinned (--pin-* = 1), each is a
+   normal column. */
+body #Segments,
+body #Presets {
+  background: var(--panel-bg);
+  position: absolute;
+  top: 0;
+  padding-left: var(--strip);
+  padding-right: 4px;
+  border-left: 1px solid grey;
+  transition: transform .5s;
+  z-index: 2;
+}
+
+body #Segments {
+  right: var(--pre-space);
+  width: var(--seg-col);
+  transform: translateX(calc((1 - var(--pin-segments)) * (100% - var(--strip))));
+}
+
+body #Presets {
+  right: 0;
+  width: var(--pre-col);
+  transform: translateX(calc((1 - var(--pin-presets)) * (100% - var(--strip))));
+}
+
+body #Segments::before,
+body #Presets::before {
+  width: var(--strip);
+  box-sizing: border-box;
+  background: var(--strip-bg);   /* solid, so the panel tucked under it doesn't show through */
+  z-index: 3;                    /* above the panel's own sticky search box */
+  font-size: 19px;
+  padding: 0 5px;
+  height: 100%;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+body #Segments::before { content: "SEGMENTS"; }
+body #Presets::before  { content: "PRESETS"; }
+
+body #Segments:hover,
+body #Presets:hover,
+body #Segments:has(input[type=text]:focus, input[type=number]:focus),
+body #Presets:has(input[type=text]:focus, input[type=number]:focus) {
+  transform: translateX(0);
+}
+
+/* also stay out while a dropdown list is open (separate rule: browsers
+   without :open support ignore just this one) */
+body #Segments:has(select:open),
+body #Presets:has(select:open) {
+  transform: translateX(0);
+}
+
+/* ======================================================================
+   Responsive
+   ====================================================================== */
+/* Keep the PC layout down to 768px wide. WLED's script only turns PC mode
+   on from 1024px; below that it makes the page a 400%-wide strip of
+   swipeable tabs with a tab bar at the bottom. Undo that here (the PC Mode
+   button is still hidden by WLED at these widths). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  body .container {
+    width: 100% !important;             /* WLED sets width: 400% inline */
+    transform: translateX(0) !important; /* no tab sliding (a transform keeps
+                                             it the side panels' positioning box) */
+    height: calc(100% - var(--tp)) !important;
+  }
+
+  body #bot {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  body #Colors,
+  body #Effects,
+  body #Presets,
+  body #Segments {
+    width: calc(100% / var(--n));
+  }
+
+  body #pallist {
+    padding: 10px 5%;
+  }
+
+  body #fxFind {
+    width: unset;
+    margin: 0 auto auto;
+  }
+
+  body #fxlist {
+    gap: 20px 4%;
+    padding: 10px 5% 250px;
+  }
+
+  body #Effects > #sliders {
+    --slider-cols: 1;
+    min-width: 290px;
+    width: 100vw;
+    left: 100vw;
+  }
+
+  body #Segments,
+  body #Presets {
+    position: relative;
+    left: 0;
+    right: auto;
+    padding-left: 4px;
+    border: none;
+    transition: none;
+    transform: none;
+  }
+
+  body #Segments::before,
+  body #Presets::before {
+    content: none;
+  }
+
+  body #Segments:hover,
+  body #Presets:hover,
+  body #Segments:has(input[type=text]:focus, input[type=number]:focus),
+  body #Presets:has(input[type=text]:focus, input[type=number]:focus),
+  body #Segments:has(select:open),
+  body #Presets:has(select:open) {
+    transform: none;
+  }
+
+  body #toast {
+    width: 70vw;
+  }
+}
+
+@media (max-width: 1919px) {
+  body #fxlist .radiomark {
+    display: none;
+  }
+
+  body #fxlist .lstIcontent {
+    padding-left: 18px;
+  }
+}
+
+@media (min-width: 768px) {
+  body #sliders .slider {
+    padding-right: 64px;
+  }
+
+  body #sliders .sliderwrap {
+    left: 32px;
+  }
+}
+
+/* ======================================================================
+   Info page banner
+   ====================================================================== */
+body #kv:after {
+  content: "Grid UI - custom CSS for WLED";
+  font-size: 24px;
+  color: var(--accent);
+  background-image: -webkit-linear-gradient(125deg, #f2291b, #f7db25, #84f527);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: 3s linear infinite hue;
+}
+
+body #kv table {
+  padding-bottom: 12px;
+}
+
+@keyframes hue {
+  from { -webkit-filter: hue-rotate(0deg); }
+  to   { -webkit-filter: hue-rotate(-360deg); }
+}
