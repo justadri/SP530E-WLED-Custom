@@ -9,4 +9,4 @@
 
 ## Reporting a Vulnerability
 
-Please report vulnerabilities privately.
+Please report vulnerabilities [privately here](https://github.com/justadri/SP530E-WLED-Custom/security/advisories/new).
