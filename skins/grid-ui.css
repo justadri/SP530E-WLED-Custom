@@ -265,8 +265,8 @@ body #fxlist .lstI.selected {
 
 /* Effect sliders panel: sliders are packed from the bottom row up with no
    gaps for sliders an effect doesn't use (WLED hides those); with an odd
-   count, the spare space is in the top row. Effect options (checkboxes)
-   get their own row at the top. */
+   count, the spare space is in the top row. The effect options pill
+   (checkboxes) is sized and packed like a slider, after the sliders. */
 body #Effects > #sliders {
   display: flex;
   flex-wrap: wrap-reverse;
@@ -281,7 +281,8 @@ body #Effects > #sliders {
   border-radius: 26px 26px 0 0;
 }
 
-body #sliders > .slider {
+body #sliders > .slider,
+body #sliders > #fxopt {
   flex: 0 0 calc((100% - (var(--slider-cols) - 1) * 12px) / var(--slider-cols));
   box-sizing: border-box;
   width: auto;
@@ -291,17 +292,22 @@ body #sliders > .slider {
 }
 
 body #sliders > #fxopt {
-  flex: 0 0 100%;
-  max-width: none;
-  margin: 0;
+  /* same height as a slider pill, checkboxes centred */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 32px;
+  padding: 0 8px;
 }
 
 body #sliders > #fxopt.fade {
-  display: none;   /* no options: don't leave an empty row */
+  display: none;   /* no options: don't leave an empty slot */
 }
 
 @container (max-width: 520px) {
-  body #sliders > .slider {
+  body #sliders > .slider,
+  body #sliders > #fxopt {
     flex-basis: 100%;
   }
 }
