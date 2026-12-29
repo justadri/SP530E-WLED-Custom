@@ -1,97 +1,182 @@
 name: WLED compile
 
+# Builds WLED for the SP530E (ESP32-C3) and publishes a GitHub release tagged v<wled version>.
+# - schedule: checks wled/WLED's latest stable release daily and builds it if this repo has no release for it yet
+# - workflow_dispatch: build a specific version (or latest, if blank); "force" rebuilds an existing release
+
 on:
+  schedule:
+    - cron: '23 9 * * *'
   workflow_dispatch:
     inputs:
       wled_version:
-        description: 'WLED Version (e.g. 16.0.0)'
-        required: true
-        default: '16.0.0'
+        description: 'WLED version, e.g. 16.1.0 (blank = latest upstream stable release)'
+        required: false
+        default: ''
+      force:
+        description: 'Rebuild and replace assets even if this release already exists'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: write
+
+concurrency:
+  group: wled-compile
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: wled/WLED
+  PIO_ENV: sp530e
+  RELEASE_NAME: SP530E   # must match WLED_RELEASE_NAME in platformio_override.ini
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      build: ${{ steps.resolve.outputs.build }}
+      latest: ${{ steps.resolve.outputs.latest }}
+      prerelease: ${{ steps.resolve.outputs.prerelease }}
     steps:
-    - uses: actions/checkout@v6
+      - name: Resolve version
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.wled_version }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          upstream_latest="$(gh api "repos/${UPSTREAM}/releases/latest" --jq .tag_name)"
+          upstream_latest="${upstream_latest#v}"
 
-    - name: Set up Python
-      uses: actions/setup-python@v6
-      with:
-        python-version: '3.11'
+          version="${INPUT_VERSION:-$upstream_latest}"
+          version="${version#v}"
 
-    - name: Install PlatformIO
-      run: |
-        python -m pip install --upgrade pip
-        pip install --upgrade platformio esptool
+          # fail early if the upstream tag doesn't exist
+          gh api "repos/${UPSTREAM}/git/ref/tags/v${version}" --silent
 
-    - name: Set up Node.js
-      uses: actions/setup-node@v6
-      with:
-        node-version: 24
+          if gh release view "v${version}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1 && [ "${FORCE}" != "true" ]; then
+            build=false
+          else
+            build=true
+          fi
 
-    - name: Run PlatformIO
-      run: |
-        rm -rf /tmp/WLEDtemp/* || true
-        mkdir -p /tmp/WLEDtemp
-        wget https://api.github.com/repos/wled/WLED/zipball/v${{ inputs.wled_version }} -O /tmp/WLEDtemp/mm.zip
-        unzip /tmp/WLEDtemp/mm.zip -d /tmp/WLEDtemp
-        find /tmp/WLEDtemp -maxdepth 1 -mindepth 1 -name "*" -type d >> /tmp/WLEDtemp/wledfoldername
-        cd `cat /tmp/WLEDtemp/wledfoldername`
-        npm install
+          [ "${version}" = "${upstream_latest}" ] && latest=true || latest=false
+          case "${version}" in *-*) prerelease=true ;; *) prerelease=false ;; esac
 
-        echo '[env:custom_build]' >>platformio.ini
-        echo 'extends = env:esp32c3dev' >>platformio.ini
+          {
+            echo "version=${version}"
+            echo "build=${build}"
+            echo "latest=${latest}"
+            echo "prerelease=${prerelease}"
+          } >> "$GITHUB_OUTPUT"
+          echo "WLED v${version} (upstream latest: v${upstream_latest}) -> build=${build}" >> "$GITHUB_STEP_SUMMARY"
 
-        echo 'build_flags = ${env:esp32c3dev.build_flags} -D BTNPIN=8 -D ARDUINO_USB_CDC_ON_BOOT=0' >>platformio.ini
-        echo 'build_unflags= -D WLED_RELEASE_NAME -D ARDUINO_USB_CDC_ON_BOOT' >>platformio.ini
+      # GitHub disables scheduled workflows after 60 days without repo activity; re-enabling via the API resets that.
+      - name: Keep schedule alive
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/wled-compile.yaml/enable"
 
-        pio run -e custom_build || pio run -e custom_build
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    env:
+      WLED_VERSION: ${{ needs.check.outputs.version }}
+      WLED_REPO: ${{ github.repository }}   # baked into firmware for the on-device updater
+    steps:
+      - uses: actions/checkout@v6
 
-    - name: Prepare Binary
-      run: |
-        WLEDFOLDERNAME=`cat /tmp/WLEDtemp/wledfoldername`
-        BUILDDIR="${WLEDFOLDERNAME}/.pio/build/custom_build"
-        FULL_FILENAME="WLED_${{ inputs.wled_version }}_C3_Custom_FULL.bin"
-        OTA_FILENAME="WLED_${{ inputs.wled_version }}_C3_Custom_OTA.bin"
-        BOOT_APP0=$(find ~/.platformio -name "boot_app0.bin" | head -1)
+      - name: Check out WLED v${{ env.WLED_VERSION }}
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: v${{ env.WLED_VERSION }}
+          path: wled
 
-        esptool --chip esp32c3 merge-bin \
-          --pad-to-size 4MB \
-          -o "$GITHUB_WORKSPACE/$FULL_FILENAME" \
-          0x0     "${BUILDDIR}/bootloader.bin" \
-          0x8000  "${BUILDDIR}/partitions.bin" \
-          0xe000  "${BOOT_APP0}" \
-          0x10000 "${WLEDFOLDERNAME}/build_output/firmware/custom_build.bin"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
 
-        cp "${WLEDFOLDERNAME}/build_output/firmware/custom_build.bin" \
-           "$GITHUB_WORKSPACE/$OTA_FILENAME"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
 
-        echo "FULL_FIRMWARE=$FULL_FILENAME" >> $GITHUB_ENV
-        echo "OTA_FIRMWARE=$OTA_FILENAME" >> $GITHUB_ENV
-        echo "DATE=$(date +'%Y-%m-%d')" >> $GITHUB_ENV
+      - name: Cache PlatformIO
+        uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('wled/platformio.ini') }}
+          restore-keys: pio-${{ runner.os }}-
 
-    - name: Create Release
-      uses: softprops/action-gh-release@v3
-      with:
-        tag_name: v${{ inputs.wled_version }}-c3-${{ env.DATE }}
-        name: WLED ${{ inputs.wled_version }} for SP530E
+      - name: Install PlatformIO and esptool
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade platformio esptool
 
-        body: |
-          ### Custom Build Details
-          - **Version:** ${{ inputs.wled_version }}
-          - **Chip:** ESP32-C3
-          - **USB CDC:** 0
+      - name: Build
+        working-directory: wled
+        run: |
+          cp ../platformio_override.ini platformio_override.ini
+          pio run -e "${PIO_ENV}" || pio run -e "${PIO_ENV}"
 
-          ### Files
+      - name: Package binaries
+        run: |
+          set -euo pipefail
+          build_dir="wled/.pio/build/${PIO_ENV}"
+          ota_src="$(ls wled/build_output/release/WLED_*_"${RELEASE_NAME}".bin | head -1)"
+          ota="WLED_${WLED_VERSION}_${RELEASE_NAME}.bin"
+          full="WLED_${WLED_VERSION}_${RELEASE_NAME}_FULL.bin"
+          boot_app0="$(find ~/.platformio/packages -path '*framework-arduinoespressif32*' -name boot_app0.bin | head -1)"
+          test -f "${boot_app0}"
+
+          mkdir -p dist
+          cp "${ota_src}" "dist/${ota}"
+
+          esptool --chip esp32c3 merge-bin \
+            --pad-to-size 4MB \
+            -o "dist/${full}" \
+            0x0     "${build_dir}/bootloader.bin" \
+            0x8000  "${build_dir}/partitions.bin" \
+            0xe000  "${boot_app0}" \
+            0x10000 "dist/${ota}"
+
+          (cd dist && sha256sum *.bin > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          {
+            echo "OTA_FILE=${ota}"
+            echo "FULL_FILE=${full}"
+          } >> "$GITHUB_ENV"
+
+      - name: Write release notes
+        run: |
+          cat > notes.md <<EOF
+          Unmodified [WLED v${WLED_VERSION}](https://github.com/${UPSTREAM}/releases/tag/v${WLED_VERSION}) built for the SP530E (ESP32-C3, 4MB, audioreactive usermod).
+
           | File | Purpose |
           |------|---------|
-          | `*_FULL.bin` | Initial flash (includes bootloader + partitions), flash via esptool |
-          | `*_OTA.bin` | OTA wireless update, upload via WLED web interface |
+          | \`${FULL_FILE}\` | Initial flash over UART (bootloader + partitions + app): \`esptool write_flash --encrypt 0x0 ${FULL_FILE}\` |
+          | \`${OTA_FILE}\` | OTA update via the WLED web UI, or the **Auto update** button in Security & Updates |
+          | \`SHA256SUMS.txt\` | Checksums |
 
-        files: |
-          ${{ github.workspace }}/${{ env.FULL_FIRMWARE }}
-          ${{ github.workspace }}/${{ env.OTA_FIRMWARE }}
-        fail_on_unmatched_files: true
+          Build flags: \`WLED_RELEASE_NAME=SP530E\`, \`BTNPIN=8\`, \`ARDUINO_USB_CDC_ON_BOOT=0\`, \`WLED_REPO=${WLED_REPO}\`
+          EOF
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ env.WLED_VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: WLED ${{ env.WLED_VERSION }} for SP530E
+          body_path: notes.md
+          prerelease: ${{ needs.check.outputs.prerelease }}
+          make_latest: ${{ needs.check.outputs.latest }}
+          files: |
+            dist/${{ env.FULL_FILE }}
+            dist/${{ env.OTA_FILE }}
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
