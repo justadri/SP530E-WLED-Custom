@@ -252,12 +252,11 @@ body #fxlist .lstIname {
   text-overflow: ellipsis;
 }
 
-/* Selected effect gets its own full-width row and floats: it sticks below
-   the search box when scrolled past, and above the sliders panel when it's
-   further down the list (WLED sets that bottom offset itself), the same way
-   the selected palette does. */
+/* Selected effect floats at its normal size and place in its row: it
+   sticks below the search box when scrolled past, and above the sliders
+   panel when it's further down the list (WLED sets that bottom offset
+   itself), the same way the selected palette does. */
 body #fxlist .lstI.selected {
-  flex-basis: 100%;     /* own row, so it covers the list cleanly while floating */
   position: sticky;
   top: var(--fx-float-top);
   z-index: 1;
