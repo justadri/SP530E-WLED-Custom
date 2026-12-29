@@ -2,7 +2,9 @@
 
 > Fork of [patrick3399/SP530E-WLED-Custom](https://github.com/patrick3399/SP530E-WLED-Custom). The original build workflow, pin map and flashing approach are patrick3399's work; this fork adds automated builds of every upstream WLED release.
 
-Unmodified [WLED](https://github.com/wled/WLED) built for the SP530E controller (ESP32-C3, 4MB flash), with the audioreactive usermod for the on-board mic.
+Unmodified [WLED](https://github.com/wled/WLED) built for the SP530E controller (ESP32-C3, 4MB flash), with the audioreactive usermod.
+
+> **The on-board microphone doesn't work with WLED.** It's an analog mic, and WLED's audioreactive usermod only supports analog mics on the original ESP32 (not the C3, S2 or S3, which need a digital I2S/PDM mic). The usermod is still included because it can receive sound data over the network from another WLED device that has a working mic, which drives the sound-reactive effects. To use it, set the AudioReactive usermod's sync mode to **Receive** in **Config** → **Usermods**.
 
 A GitHub Actions workflow checks for new upstream WLED releases daily and automatically builds and publishes a matching release here (tagged `v<wled version>`, e.g. `v16.1.0`). It can also be run by hand from the Actions tab to build a specific version.
 
@@ -105,7 +107,7 @@ These builds set `WLED_REPO` to this repository, so the device can update itself
 |------|--------------|
 | 0 | Blue status LED (active low) |
 | 1 | Green status LED (active low) |
-| 3 | On-board microphone |
+| 3 | On-board analog microphone (not usable by WLED on the ESP32-C3) |
 | 4 | PWM channel: cool white |
 | 5 | PWM channel: warm white |
 | 6 | PWM channel: blue |
