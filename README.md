@@ -31,7 +31,9 @@ source ~/.venvs/esptool/bin/activate
 pip install --upgrade esptool
 esptool version
 ```
-Run the `source` line again in each new shell before using `esptool`. `PORT` in the commands below is usually `/dev/ttyUSB0` on Linux or `/dev/cu.usbserial-*` on macOS.
+Run the `source` line again in each new shell before using `esptool`.
+
+The `-p PORT` argument in the commands below is optional: without it, esptool scans the serial ports and uses the first one that answers. Pass it if you have more than one serial device connected. `PORT` is usually `/dev/ttyUSB0` on Linux or `/dev/cu.usbserial-*` on macOS.
 
 ### Wiring
 
