@@ -119,6 +119,14 @@ WLED_REPO=justadri/SP530E-WLED-Custom pio run -e sp530e
 
 ---
 
+## License
+
+- **This repository** (build workflow, `platformio_override.ini`, docs): [EUPL-1.2](LICENSE), the same licence as WLED.
+- **Release binaries** are compiled, unmodified [WLED](https://github.com/wled/WLED), licensed under the [EUPL v1.2 or later](https://github.com/wled/WLED/blob/main/LICENSE). Each release's notes link the exact upstream tag the binaries were built from, which is their corresponding source.
+- Portions derived from [patrick3399/SP530E-WLED-Custom](https://github.com/patrick3399/SP530E-WLED-Custom) remain © patrick3399; that repository does not state a licence.
+
+---
+
 ## Credits
 
 - [patrick3399](https://github.com/patrick3399/SP530E-WLED-Custom): original SP530E build workflow, pin map and flashing instructions this fork is based on.
