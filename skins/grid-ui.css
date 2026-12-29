@@ -1,6 +1,11 @@
 /*
  * Grid UI - custom CSS for WLED
  *
+ * Based on "Grid UI for WLED" by JokerGTS:
+ * https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719
+ * Reworked for justadri/SP530E-WLED-Custom (layout fixes, settings block,
+ * collapsible/pinnable side panels).
+ *
  * Install: WLED → Config → User Interface → tick "Enable custom CSS",
  * then upload this file under "Custom CSS" (it is saved as /skin.css).
  */

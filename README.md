@@ -117,7 +117,7 @@ WLED_REPO=justadri/SP530E-WLED-Custom pio run -e sp530e
 
 ## Optional UI skin
 
-[`skins/grid-ui.css`](skins/grid-ui.css) is a custom CSS skin for the WLED web UI's PC mode, based on the community "Grid UI" custom CSS for WLED. It lays the effects out as rows of buttons sized to fit each name and its icons, floats the selected effect, and turns Segments and Presets into side panels that slide out from the right edge.
+[`skins/grid-ui.css`](skins/grid-ui.css) is a custom CSS skin for the WLED web UI's PC mode, based on [Grid UI for WLED](https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719) by JokerGTS. It lays the effects out as rows of buttons sized to fit each name and its icons, floats the selected effect, and turns Segments and Presets into side panels that slide out from the right edge.
 
 To install: **Config** → **User Interface** → tick **Enable custom CSS**, then upload the file under **Custom CSS**. WLED stores it as `/skin.css`.
 
@@ -133,6 +133,7 @@ To customize, edit the **SETTINGS** block at the top of the file before uploadin
 - **This repository** (build workflow, `platformio_override.ini`, docs): [EUPL-1.2](LICENSE), the same licence as WLED.
 - **Release binaries** are compiled, unmodified [WLED](https://github.com/wled/WLED), licensed under the [EUPL v1.2 or later](https://github.com/wled/WLED/blob/main/LICENSE). Each release's notes link the exact upstream tag the binaries were built from, which is their corresponding source.
 - The build workflow is derived from [patrick3399/SP530E-WLED-Custom](https://github.com/patrick3399/SP530E-WLED-Custom), which does not state a licence; patrick3399's original portions remain © patrick3399.
+- `skins/grid-ui.css` is derived from JokerGTS's [Grid UI for WLED](https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719) gist, which does not state a licence; JokerGTS's original portions remain © JokerGTS.
 
 ---
 
@@ -140,5 +141,6 @@ To customize, edit the **SETTINGS** block at the top of the file before uploadin
 
 - [patrick3399](https://github.com/patrick3399/SP530E-WLED-Custom): the original SP530E build workflow this fork is based on, the SP530E pin map, and the original encrypted-flash approach.
 - [mik-laj](https://github.com/mik-laj/wled-custom-builds): the `platformio_override.ini` approach and setting `WLED_REPO`/`WLED_RELEASE_NAME` so the device's built-in updater can find these releases.
+- [JokerGTS](https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719): the original Grid UI custom CSS that `skins/grid-ui.css` is based on.
 - [johnvoipguy](https://github.com/johnvoipguy/wled-custom-builds/blob/main/targets/sp530e/README.md): UART wiring, download-mode, and `--encrypt`/DIO troubleshooting notes adapted into the flashing section above. See their guide for wiring photos.
 - [WLED](https://github.com/wled/WLED) and its contributors.
