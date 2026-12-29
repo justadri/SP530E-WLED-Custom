@@ -117,13 +117,14 @@ WLED_REPO=justadri/SP530E-WLED-Custom pio run -e sp530e
 
 ## Optional UI skin
 
-[`skins/grid-ui.css`](skins/grid-ui.css) is a custom CSS skin for the WLED web UI's PC mode, based on the community "Grid UI" custom CSS for WLED. It lays the effects out as a wrapping grid of buttons sized to fit each name and its icons, floats the selected effect, and turns Presets into a slide-out panel on the right edge.
+[`skins/grid-ui.css`](skins/grid-ui.css) is a custom CSS skin for the WLED web UI's PC mode, based on the community "Grid UI" custom CSS for WLED. It lays the effects out as rows of buttons sized to fit each name and its icons, floats the selected effect, and turns Segments and Presets into side panels that slide out from the right edge.
 
 To install: **Config** → **User Interface** → tick **Enable custom CSS**, then upload the file under **Custom CSS**. WLED stores it as `/skin.css`.
 
 To customize, edit the **SETTINGS** block at the top of the file before uploading:
 - `--accent`: the primary colour (default orange `#B4703C`).
 - `--bg`: the background. `var(--bg-theme)` is the skin's navy, `var(--bg-dark)` is near-black, and `transparent` shows WLED's own background.
+- `--pin-segments` / `--pin-presets`: `0` collapses the panel to an edge strip that slides out on hover and stays out while you're typing in it; `1` pins it open as its own column.
 
 ---
 

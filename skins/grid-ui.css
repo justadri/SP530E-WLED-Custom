@@ -27,8 +27,21 @@
   --bottom-bg: rgba(0, 0, 0, 0.5);  /* bottom bar and effect sliders panel */
   --error: #b21;                    /* error toast */
 
+  /* Side panels (PC mode). 1 = pinned open as its own column,
+     0 = collapsed to an edge strip that slides out on hover and stays out
+     while you're typing in it. */
+  --pin-segments: 0;
+  --pin-presets: 0;
+
   /* How far below the top the selected effect floats (clears the search box) */
   --fx-float-top: 62px;
+
+  /* Panel geometry (normally no need to change) */
+  --strip: 32px;      /* width of a collapsed panel's edge strip */
+  --seg-col: 24%;     /* Segments panel width when open */
+  --pre-col: 25%;     /* Presets panel width when open */
+  --seg-space: calc(var(--strip) + var(--pin-segments) * (var(--seg-col) - var(--strip)));
+  --pre-space: calc(var(--strip) + var(--pin-presets) * (var(--pre-col) - var(--strip)));
 
   /* WLED variables this skin overrides */
   --c-f: var(--font-primary) !important;
@@ -179,13 +192,7 @@ body #Colors {
 }
 
 body #Effects {
-  width: 48%;
-}
-
-body #Segments {
-  width: 24%;
-  padding-left: 4px;
-  padding-right: 36px;
+  width: calc(72% - var(--seg-space) - var(--pre-space));
 }
 
 body #modeLabel {
@@ -228,9 +235,12 @@ body #fxlist .lstIcontent {
   padding-right: 18px;
 }
 
-/* a name too long for the whole column wraps instead of being cut */
+/* names never wrap; one too long for the whole column is clipped with … */
 body #fxlist .lstIname {
-  white-space: normal;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Selected effect gets its own full-width row and floats: it sticks below
@@ -247,10 +257,10 @@ body #fxlist .lstI.selected {
 /* Effect sliders panel */
 body #Effects > #sliders {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));  /* 3 across when wide, fewer when panels are pinned */
   position: fixed;
-  min-width: 720px;
-  width: calc(49% - 12px);
+  min-width: 0;
+  width: calc(72% - var(--seg-space) - var(--pre-space) - 12px);
   padding-top: 10px;
   padding-bottom: 1px;
   border-radius: 26px 26px 0 0;
@@ -291,20 +301,34 @@ body #Effects > #sliders > #fxopt {
   width: 95%;
 }
 
-/* Presets: slide-out panel on the right */
+/* Segments and Presets: side panels on the right. Collapsed, each shows a
+   labelled edge strip and slides out on hover (and stays out while focus
+   is inside it); pinned (--pin-* = 1), each is a normal column. */
+body #Segments,
 body #Presets {
   position: absolute;
-  right: 0;
-  padding-left: 32px;
-  width: 25%;
+  top: 0;
+  padding-left: var(--strip);
+  padding-right: 4px;
   border-left: 1px solid grey;
-  transform: translateX(calc(100% - 32px));
   transition: transform .5s;
   z-index: 2;
 }
 
+body #Segments {
+  right: var(--pre-space);
+  width: var(--seg-col);
+  transform: translateX(calc((1 - var(--pin-segments)) * (100% - var(--strip))));
+}
+
+body #Presets {
+  right: 0;
+  width: var(--pre-col);
+  transform: translateX(calc((1 - var(--pin-presets)) * (100% - var(--strip))));
+}
+
+body #Segments::before,
 body #Presets::before {
-  content: "PRESETS";
   font-size: 19px;
   padding: 0 5px;
   height: 100%;
@@ -312,9 +336,16 @@ body #Presets::before {
   text-orientation: upright;
   position: absolute;
   left: 0;
+  top: 0;
 }
 
-body #Presets:hover {
+body #Segments::before { content: "SEGMENTS"; }
+body #Presets::before  { content: "PRESETS"; }
+
+body #Segments:hover,
+body #Segments:focus-within,
+body #Presets:hover,
+body #Presets:focus-within {
   transform: translateX(0);
 }
 
@@ -350,19 +381,26 @@ body #Presets:hover {
     left: 100vw;
   }
 
+  body #Segments,
   body #Presets {
     position: relative;
     left: 0;
+    right: auto;
+    padding-left: 4px;
     border: none;
     transition: none;
-    transform: translateX(0);
+    transform: none;
   }
 
+  body #Segments::before,
   body #Presets::before {
     content: none;
   }
 
-  body #Presets:hover {
+  body #Segments:hover,
+  body #Segments:focus-within,
+  body #Presets:hover,
+  body #Presets:focus-within {
     transform: none;
   }
 
@@ -392,23 +430,15 @@ body #Presets:hover {
 }
 
 @media (min-width: 1024px) and (max-width: 1490px) {
+  /* narrower screens: 2 sliders per row (1 when panels are pinned),
+     effect filter row across the full width */
   body #Effects > #sliders {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "filter filter"
-      "slider2 slider3"
-      "slider4 slider5"
-      "slider6 slider7";
-    min-width: unset;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
 
-  body #sliders > div[class]:first-child  { grid-area: filter; }
-  body #sliders > div[class]:nth-child(2) { grid-area: slider2; }
-  body #sliders > div[class]:nth-child(3) { grid-area: slider3; }
-  body #sliders > div[class]:nth-child(4) { grid-area: slider4; }
-  body #sliders > div[class]:nth-child(5) { grid-area: slider5; }
-  body #sliders > div[class]:nth-child(6) { grid-area: slider6; }
-  body #sliders > div[class]:nth-child(7) { grid-area: slider7; }
+  body #sliders > div[class]:first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ======================================================================
