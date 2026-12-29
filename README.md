@@ -1,18 +1,23 @@
 # WLED Build For SP530E
 
+Unmodified [WLED](https://github.com/wled/WLED) built for the SP530E controller (ESP32-C3, 4MB flash), with the audioreactive usermod for the on-board mic.
+
+A GitHub Actions workflow checks for new upstream WLED releases daily and automatically builds and publishes a matching release here (tagged `v<wled version>`, e.g. `v16.1.0`). It can also be run by hand from the Actions tab to build a specific version.
+
 ## Release Files
 
 | File | Purpose |
 |------|---------|
-| `WLED_16.x.x_C3_Custom_FULL.bin` | Initial flash (includes bootloader + partition table), flash via esptool |
-| `WLED_16.x.x_C3_Custom_OTA.bin` | OTA wireless update, upload via WLED web interface |
+| `WLED_<version>_SP530E_FULL.bin` | Initial flash (includes bootloader + partition table), flash via esptool |
+| `WLED_<version>_SP530E.bin` | OTA wireless update, via the WLED web interface |
+| `SHA256SUMS.txt` | Checksums |
 
 ---
 
 ## Initial Flash (FULL)
 
 Prepare a UART Converter  
-Download `WLED_16.x.x_C3_Custom_FULL.bin` at the Release page  
+Download `WLED_<version>_SP530E_FULL.bin` from the Releases page  
 Download ESPtool [Here](https://github.com/espressif/esptool/releases)
 
 > The FULL binary already includes bootloader and partition table.  
@@ -26,22 +31,24 @@ esptool read_flash 0 0x400000 sp530e-encrypted.bin
 ```
 
 ### Flash custom firmware
-#### Replace `16.x.x` with the actual version number you downloaded (e.g., `16.0.0`)
+Replace `16.x.x` with the version you downloaded (e.g. `16.1.0`)
 ```
-esptool write_flash --encrypt 0x0 WLED_16.x.x_C3_Custom_FULL.bin
+esptool write_flash --encrypt 0x0 WLED_16.x.x_SP530E_FULL.bin
 ```
 
 ---
 
 ## OTA Wireless Update
 
-1. Download `WLED_16.x.x_C3_Custom_OTA.bin` at the Release page
-2. Connect to the same network as your device
-3. Open the WLED web interface in a browser
-4. Go to **Config** → **Security & Updates** → **Manual OTA Update**
-5. Select the `*_OTA.bin` file, upload, and wait for the device to reboot
+These builds set `WLED_REPO` to this repository, so the device can update itself:
+
+1. Open the WLED web interface
+2. Go to **Config** → **Security & Updates**
+3. Use the update-from-GitHub button (pulls `WLED_<version>_SP530E.bin` from the latest release here), **or** download that file yourself and upload it under **Manual OTA Update**
 
 > **Note:** The FULL binary must be flashed at least once before OTA updates can be used.
+
+> **Coming from an older build of this firmware** (files named `*_C3_Custom_*`): those were built with the release name `Custom`, these use `SP530E`. WLED refuses OTA between different release names, so tick **Ignore firmware validation** for that first manual OTA upload. After that, normal updates work.
 
 ---
 
@@ -64,3 +71,13 @@ esptool write_flash --encrypt 0x0 WLED_16.x.x_C3_Custom_FULL.bin
 | B | GPIO 6 |
 | WW | GPIO 5 |
 | CW | GPIO 4 |
+
+---
+
+## Building locally
+
+```
+git clone --branch v16.1.0 https://github.com/wled/WLED.git && cd WLED
+cp ../platformio_override.ini .
+WLED_REPO=justadri/SP530E-WLED-Custom pio run -e sp530e
+```
