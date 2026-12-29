@@ -4,7 +4,7 @@
  * Based on "Grid UI for WLED" by JokerGTS:
  * https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719
  * Reworked for justadri/SP530E-WLED-Custom (layout fixes, settings block,
- * collapsible/pinnable side panels).
+ * collapsible/pinnable side panels, packed effect sliders).
  *
  * Install: WLED → Config → User Interface → tick "Enable custom CSS",
  * then upload this file under "Custom CSS" (it is saved as /skin.css).
@@ -37,6 +37,10 @@
      while you're typing in it. */
   --pin-segments: 0;
   --pin-presets: 0;
+
+  /* Effect sliders per row (packed from the bottom up; drops to 1 per row
+     when the panel is narrow) */
+  --slider-cols: 2;
 
   /* How far below the top the selected effect floats (clears the search box) */
   --fx-float-top: 62px;
@@ -259,56 +263,67 @@ body #fxlist .lstI.selected {
   z-index: 1;
 }
 
-/* Effect sliders panel */
+/* Effect sliders panel: sliders are packed from the bottom row up with no
+   gaps for sliders an effect doesn't use (WLED hides those); with an odd
+   count, the spare space is in the top row. Effect options (checkboxes)
+   get their own row at the top. */
 body #Effects > #sliders {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));  /* 3 across when wide, fewer when panels are pinned */
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  gap: 10px 12px;
+  container-type: inline-size;
   position: fixed;
   min-width: 0;
   width: calc(72% - var(--seg-space) - var(--pre-space) - 12px);
-  padding-top: 10px;
-  padding-bottom: 1px;
+  padding: 10px 12px;
+  box-sizing: border-box;
   border-radius: 26px 26px 0 0;
 }
 
-body #sliders > div[class] {
-  margin-bottom: 10px;
-  max-width: 240px;
-  width: 72%;
+body #sliders > .slider {
+  flex: 0 0 calc((100% - (var(--slider-cols) - 1) * 12px) / var(--slider-cols));
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  margin: 0;
   z-index: 0;
 }
 
-body #sliders > #filters {
-  width: 94%;
+body #sliders > #fxopt {
+  flex: 0 0 100%;
+  max-width: none;
+  margin: 0;
+}
+
+body #sliders > #fxopt.fade {
+  display: none;   /* no options: don't leave an empty row */
+}
+
+@container (max-width: 520px) {
+  body #sliders > .slider {
+    flex-basis: 100%;
+  }
 }
 
 body #sliders .sliderwrap {
   width: 99%;
+  max-width: none;   /* tracks fill the pill (WLED caps them at 230px) */
 }
 
 body .filter.fchkl {
   text-align: center;
 }
 
-body #sliders > #filters.filter.fade {
-  visibility: unset;
-  opacity: 1;
-  transform: none;
-  height: 26px;
-  padding: 4px 2px;
-}
-
 body #sliders > div > .tooltiptext {
   bottom: 115%;
 }
 
-body #Effects > #sliders > #fxopt {
-  width: 95%;
-}
-
 /* Segments and Presets: side panels on the right. Collapsed, each shows a
-   labelled edge strip and slides out on hover (and stays out while focus
-   is inside it); pinned (--pin-* = 1), each is a normal column. */
+   labelled edge strip and slides out on hover. It stays out while you're
+   typing in one of its text/number fields or a dropdown is open, and
+   collapses again once the mouse leaves. Pinned (--pin-* = 1), each is a
+   normal column. */
 body #Segments,
 body #Presets {
   position: absolute;
@@ -348,9 +363,16 @@ body #Segments::before { content: "SEGMENTS"; }
 body #Presets::before  { content: "PRESETS"; }
 
 body #Segments:hover,
-body #Segments:focus-within,
 body #Presets:hover,
-body #Presets:focus-within {
+body #Segments:has(input[type=text]:focus, input[type=number]:focus),
+body #Presets:has(input[type=text]:focus, input[type=number]:focus) {
+  transform: translateX(0);
+}
+
+/* also stay out while a dropdown list is open (separate rule: browsers
+   without :open support ignore just this one) */
+body #Segments:has(select:open),
+body #Presets:has(select:open) {
   transform: translateX(0);
 }
 
@@ -380,7 +402,7 @@ body #Presets:focus-within {
   }
 
   body #Effects > #sliders {
-    grid-template-columns: 1fr;
+    --slider-cols: 1;
     min-width: 290px;
     width: 100vw;
     left: 100vw;
@@ -403,9 +425,11 @@ body #Presets:focus-within {
   }
 
   body #Segments:hover,
-  body #Segments:focus-within,
   body #Presets:hover,
-  body #Presets:focus-within {
+  body #Segments:has(input[type=text]:focus, input[type=number]:focus),
+  body #Presets:has(input[type=text]:focus, input[type=number]:focus),
+  body #Segments:has(select:open),
+  body #Presets:has(select:open) {
     transform: none;
   }
 
@@ -431,18 +455,6 @@ body #Presets:focus-within {
 
   body #sliders .sliderwrap {
     left: 32px;
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1490px) {
-  /* narrower screens: 2 sliders per row (1 when panels are pinned),
-     effect filter row across the full width */
-  body #Effects > #sliders {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  }
-
-  body #sliders > div[class]:first-child {
-    grid-column: 1 / -1;
   }
 }
 
