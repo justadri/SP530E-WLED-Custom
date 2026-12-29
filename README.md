@@ -44,7 +44,7 @@ These builds set `WLED_REPO` to this repository, so the device can update itself
 
 1. Open the WLED web interface
 2. Go to **Config** → **Security & Updates**
-3. Use the update-from-GitHub button (pulls `WLED_<version>_SP530E.bin` from the latest release here), **or** download that file yourself and upload it under **Manual OTA Update**
+3. Click **Auto update** (pulls `WLED_<version>_SP530E.bin` from the latest release here), **or** download that file yourself and upload it under **Manual OTA Update**
 
 > **Note:** The FULL binary must be flashed at least once before OTA updates can be used.
 
