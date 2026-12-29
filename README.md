@@ -22,6 +22,17 @@ Use the FULL image for a first install, or to recover a device that won't boot o
 
 You need a 3.3V USB-UART adapter (FTDI or similar) and [esptool](https://github.com/espressif/esptool/releases) v5+.
 
+### Install esptool
+
+In a bash shell, create a Python virtual environment and install esptool into it:
+```bash
+python3 -m venv ~/.venvs/esptool
+source ~/.venvs/esptool/bin/activate
+pip install --upgrade esptool
+esptool version
+```
+Run the `source` line again in each new shell before using `esptool`. `PORT` in the commands below is usually `/dev/ttyUSB0` on Linux or `/dev/cu.usbserial-*` on macOS.
+
 ### Wiring
 
 Solder wires to the pads on the back of the board (photos in [johnvoipguy's SP530E guide](https://github.com/johnvoipguy/wled-custom-builds/blob/main/targets/sp530e/README.md#uart-wiring-for-sp530e)):
