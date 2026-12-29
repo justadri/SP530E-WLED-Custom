@@ -15,7 +15,7 @@
    ====================================================================== */
 :root {
   /* Primary (accent) colour: top bar, selected items, sliders panel, toasts */
-  --accent: #B4703C;
+  --accent: #823CB4;
 
   /* Background: set --bg to ONE of the options below.
        var(--bg-theme)  this skin's navy (default)
@@ -40,7 +40,7 @@
 
   /* Effect sliders per row: 2 or 3 (drops to 1 per row when the panel is
      narrow). A partly filled row goes at the top, centred. */
-  --slider-cols: 2;
+  --slider-cols: 3;
 
   /* How far below the top the selected effect floats (clears the search box) */
   --fx-float-top: 62px;
@@ -183,17 +183,34 @@ body #palw {
   width: 100%;
 }
 
+/* Palette list: same treatment as the effect list. Buttons wrap in rows,
+   each at least as wide as its name, stretching to fill the row; a name
+   too long for the whole column is clipped with … */
 body #pallist {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 20px 4%;
   padding: 10px;
-  column-gap: 10%;
-  row-gap: 20px;
 }
 
-body #pallist .lstI {
+body #pallist > .lstI {
+  flex: 1 0 auto;
+  width: auto;
+  max-width: 100%;
   margin: 0;
+}
+
+body #pallist .lstIcontent {
+  padding-left: 40px;   /* room for the radio button */
+  padding-right: 18px;
+}
+
+body #pallist .lstIname {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 body #Colors {
