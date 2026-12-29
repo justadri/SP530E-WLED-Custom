@@ -19,15 +19,18 @@
 
   /* Background: set --bg to ONE of the options below.
        inherit          (default) WLED's own background (theme colour or
-                        background image) shows through; the Segments/Presets panels
-                        then use --panel-see-through so they still hide
-                        what's under them when they slide out
+                        background image) shows through
        var(--bg-theme)  this skin's navy
        var(--bg-dark)   black / dark gray */
   --bg-theme: #15212F;
   --bg-dark: #111111;
   --bg: inherit;
-  --panel-see-through: rgba(17, 17, 17, 0.85);
+
+  /* Segments/Presets panel background. Keep it (semi-)opaque so a panel
+     hides the buttons under it when it slides out. With a solid --bg you
+     can set it to the same value, e.g. var(--bg-theme). */
+  --panel-bg: rgba(17, 17, 17, 0.85);
+  --strip-bg: #111111;   /* the collapsed panels' labelled edge strips */
 
   /* Other colours */
   --items: #404040;                 /* buttons, list items, inputs */
@@ -53,6 +56,7 @@
   --strip: 32px;      /* width of a collapsed panel's edge strip */
   --seg-col: 24%;     /* Segments panel width when open */
   --pre-col: 25%;     /* Presets panel width when open */
+  --colors-w: max(28%, 280px);  /* Colors column (fits the colour wheel) */
   --seg-space: calc(var(--strip) + var(--pin-segments) * (var(--seg-col) - var(--strip)));
   --pre-space: calc(var(--strip) + var(--pin-presets) * (var(--pre-col) - var(--strip)));
 
@@ -218,11 +222,11 @@ body #pallist .lstIname {
 }
 
 body #Colors {
-  width: 28%;
+  width: var(--colors-w);
 }
 
 body #Effects {
-  width: calc(72% - var(--seg-space) - var(--pre-space));
+  width: calc(100% - var(--colors-w) - var(--seg-space) - var(--pre-space));
 }
 
 body #modeLabel {
@@ -298,7 +302,7 @@ body #Effects > #sliders {
   container-type: inline-size;
   position: fixed;
   min-width: 0;
-  width: calc(72% - var(--seg-space) - var(--pre-space) - 12px);
+  width: calc(100% - var(--colors-w) - var(--seg-space) - var(--pre-space) - 12px);
   padding: 10px 12px;
   box-sizing: border-box;
   border-radius: 26px 26px 0 0;
@@ -385,8 +389,7 @@ body #sliders > div > .tooltiptext {
    normal column. */
 body #Segments,
 body #Presets {
-  /* --bg: inherit leaves --bg without a value, so the fallback applies */
-  background: var(--bg, var(--panel-see-through));
+  background: var(--panel-bg);
   position: absolute;
   top: 0;
   padding-left: var(--strip);
@@ -410,6 +413,10 @@ body #Presets {
 
 body #Segments::before,
 body #Presets::before {
+  width: var(--strip);
+  box-sizing: border-box;
+  background: var(--strip-bg);   /* solid, so the panel tucked under it doesn't show through */
+  z-index: 3;                    /* above the panel's own sticky search box */
   font-size: 19px;
   padding: 0 5px;
   height: 100%;
@@ -440,7 +447,24 @@ body #Presets:has(select:open) {
 /* ======================================================================
    Responsive
    ====================================================================== */
-@media (max-width: 1024px) {
+/* Keep the PC layout down to 768px wide. WLED's script only turns PC mode
+   on from 1024px; below that it makes the page a 400%-wide strip of
+   swipeable tabs with a tab bar at the bottom. Undo that here (the PC Mode
+   button is still hidden by WLED at these widths). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  body .container {
+    width: 100% !important;             /* WLED sets width: 400% inline */
+    transform: translateX(0) !important; /* no tab sliding (a transform keeps
+                                             it the side panels' positioning box) */
+    height: calc(100% - var(--tp)) !important;
+  }
+
+  body #bot {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
   body #Colors,
   body #Effects,
   body #Presets,
@@ -509,7 +533,7 @@ body #Presets:has(select:open) {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   body #sliders .slider {
     padding-right: 64px;
   }
