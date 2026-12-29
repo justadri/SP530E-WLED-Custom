@@ -56,18 +56,19 @@ esptool --chip esp32c3 -p PORT chip-id
 ```
 If that fails, try another baud rate with `-b 460800` or `-b 115200`.
 
-### Back up the original firmware
+### Save the factory firmware
+Dump the whole flash first so you can go back to the stock firmware later. The dump is encrypted, so it's only useful for restoring this same unit.
 ```
-esptool --chip esp32c3 -p PORT read-flash 0 ALL sp530e-encrypted.bin
-```
-
-### Flash custom firmware
-Replace `16.x.x` with the version you downloaded (e.g. `16.1.0`)
-```
-esptool --chip esp32c3 -p PORT write-flash --flash-mode dio --encrypt 0x0 WLED_16.x.x_SP530E_FULL.bin
+esptool --chip esp32c3 -p PORT read-flash 0 ALL sp530e-factory-backup.bin
 ```
 
-> The FULL binary already includes bootloader and partition table. No need to download them separately.
+### Write WLED
+Use the filename of the release you downloaded, e.g. `WLED_16.1.0_SP530E_FULL.bin`:
+```
+esptool --chip esp32c3 -p PORT write-flash --flash-mode dio --encrypt 0x0 WLED_<version>_SP530E_FULL.bin
+```
+
+> `*_FULL.bin` is a complete 4MB image (bootloader, partition table, OTA data and app), so it's the only file you need to write.
 
 > **Why `--encrypt` and `--flash-mode dio`:** the SP530E ships with flash encryption enabled in eFuse. Without `--encrypt`, the image is written unencrypted, the bootloader can't read it, and the device boot-loops with `invalid header` on the serial console. Its 4MB XMC flash also needs DIO mode; QIO produces the same symptom. If you hit `invalid header`, re-flash with both flags.
 
@@ -81,31 +82,26 @@ These builds set `WLED_REPO` to this repository, so the device can update itself
 2. Go to **Config** → **Security & Updates**
 3. Click **Auto update** (pulls `WLED_<version>_SP530E.bin` from the latest release here), **or** download that file yourself and upload it under **Manual OTA Update**
 
-> **Note:** The FULL binary must be flashed at least once before OTA updates can be used. If the device doesn't boot after an OTA update, flash the FULL image over UART.
+> **Note:** OTA only works on a device that's already running a WLED build with this partition layout, so do the UART flash first. If a unit won't boot after an OTA update, recover it by writing `*_FULL.bin` over UART.
 
 > **Coming from an older build of this firmware** (files named `*_C3_Custom_*`): those were built with the release name `Custom`, these use `SP530E`. WLED refuses OTA between different release names, so tick **Ignore firmware validation** for that first manual OTA upload. After that, normal updates work.
 
 ---
 
-## I/O Pins
+## GPIO map
 
-| Function | GPIO |
-|----------|------|
-| On Board Button | GPIO 8 |
-| On Board Mic | GPIO 3 |
-| On Board Blue LED | GPIO 0 (Inverted) |
-| On Board Green LED | GPIO 1 (Inverted) |
-| LED DAT Output | GPIO 19 |
-
-### Analog Pins
-
-| Channel | GPIO |
-|---------|------|
-| R | GPIO 10 |
-| G | GPIO 7 |
-| B | GPIO 6 |
-| WW | GPIO 5 |
-| CW | GPIO 4 |
+| GPIO | Connected to |
+|------|--------------|
+| 0 | Blue status LED (active low) |
+| 1 | Green status LED (active low) |
+| 3 | On-board microphone |
+| 4 | PWM channel: cool white |
+| 5 | PWM channel: warm white |
+| 6 | PWM channel: blue |
+| 7 | PWM channel: green |
+| 8 | Push button |
+| 10 | PWM channel: red |
+| 19 | Addressable LED data out |
 
 ---
 
@@ -119,9 +115,17 @@ WLED_REPO=justadri/SP530E-WLED-Custom pio run -e sp530e
 
 ---
 
+## License
+
+- **This repository** (build workflow, `platformio_override.ini`, docs): [EUPL-1.2](LICENSE), the same licence as WLED.
+- **Release binaries** are compiled, unmodified [WLED](https://github.com/wled/WLED), licensed under the [EUPL v1.2 or later](https://github.com/wled/WLED/blob/main/LICENSE). Each release's notes link the exact upstream tag the binaries were built from, which is their corresponding source.
+- The build workflow is derived from [patrick3399/SP530E-WLED-Custom](https://github.com/patrick3399/SP530E-WLED-Custom), which does not state a licence; patrick3399's original portions remain © patrick3399.
+
+---
+
 ## Credits
 
-- [patrick3399](https://github.com/patrick3399/SP530E-WLED-Custom): original SP530E build workflow, pin map and flashing instructions this fork is based on.
+- [patrick3399](https://github.com/patrick3399/SP530E-WLED-Custom): the original SP530E build workflow this fork is based on, the SP530E pin map, and the original encrypted-flash approach.
 - [mik-laj](https://github.com/mik-laj/wled-custom-builds): the `platformio_override.ini` approach and setting `WLED_REPO`/`WLED_RELEASE_NAME` so the device's built-in updater can find these releases.
 - [johnvoipguy](https://github.com/johnvoipguy/wled-custom-builds/blob/main/targets/sp530e/README.md): UART wiring, download-mode, and `--encrypt`/DIO troubleshooting notes adapted into the flashing section above. See their guide for wiring photos.
 - [WLED](https://github.com/wled/WLED) and its contributors.
