@@ -123,7 +123,7 @@ To install: **Config** → **User Interface** → tick **Enable custom CSS**, th
 
 To customize, edit the **SETTINGS** block at the top of the file before uploading:
 - `--accent`: the primary colour (default purple `#823CB4`; the original skin used orange `#B4703C`).
-- `--bg`: the background. `var(--bg-theme)` is the skin's navy, `var(--bg-dark)` is near-black, and `transparent` shows WLED's own background.
+- `--bg`: the background. `var(--bg-theme)` is the skin's navy, `var(--bg-dark)` is near-black, and `inherit` lets WLED's own background (theme colour or background image) show through. With `inherit`, the Segments and Presets panels use `--panel-see-through` (default 85% near-black) so they still hide the buttons under them when they slide out.
 - `--pin-segments` / `--pin-presets`: `0` collapses the panel to an edge strip that slides out on hover and stays out while you're typing in it; `1` pins it open as its own column.
 - `--slider-cols`: effect sliders per row, `3` (default) or `2`. Sliders keep their normal order and sit at the bottom of the screen; an effect's unused sliders leave no gaps, and a partly filled row goes at the top, centred.
 

@@ -20,10 +20,14 @@
   /* Background: set --bg to ONE of the options below.
        var(--bg-theme)  this skin's navy (default)
        var(--bg-dark)   black / dark gray
-       transparent      WLED's own background (theme colour or background image) */
+       inherit          WLED's own background (theme colour or background
+                        image) shows through; the Segments/Presets panels
+                        then use --panel-see-through so they still hide
+                        what's under them when they slide out */
   --bg-theme: #15212F;
   --bg-dark: #111111;
   --bg: var(--bg-theme);
+  --panel-see-through: rgba(17, 17, 17, 0.85);
 
   /* Other colours */
   --items: #404040;                 /* buttons, list items, inputs */
@@ -381,6 +385,8 @@ body #sliders > div > .tooltiptext {
    normal column. */
 body #Segments,
 body #Presets {
+  /* --bg: inherit leaves --bg without a value, so the fallback applies */
+  background: var(--bg, var(--panel-see-through));
   position: absolute;
   top: 0;
   padding-left: var(--strip);
