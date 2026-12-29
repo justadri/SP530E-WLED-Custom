@@ -6,6 +6,17 @@ Unmodified [WLED](https://github.com/wled/WLED) built for the SP530E controller 
 
 A GitHub Actions workflow checks for new upstream WLED releases daily and automatically builds and publishes a matching release here (tagged `v<wled version>`, e.g. `v16.1.0`). It can also be run by hand from the Actions tab to build a specific version.
 
+## What's different from upstream WLED
+
+This is stock WLED; only build flags change. Compared with upstream's `ESP32-C3` release:
+
+- **GPIO19 is usable.** Upstream builds the C3 with `ARDUINO_USB_CDC_ON_BOOT=1` (serial over the chip's native USB), and WLED then refuses GPIO 18 and 19 because they're the USB pins. The SP530E's LED data output is on GPIO19, so upstream firmware can't drive it. This build sets `ARDUINO_USB_CDC_ON_BOOT=0`, which frees both pins and moves the serial console to the UART pads used for flashing.
+- **Button on GPIO8** by default (`BTNPIN=8`). Upstream defaults to GPIO0, which is the SP530E's blue LED.
+- **Release name `SP530E`, with `WLED_REPO` pointing here,** so **Auto update** installs these releases. WLED's OTA check also rejects upstream's `ESP32-C3` image on these units, which is intended: installing it would lock GPIO19 again.
+- **A merged FULL image** for UART flashing. Upstream only publishes app images.
+
+Everything else (audioreactive usermod, DIO flash mode, partition layout, remaining flags) matches upstream's `esp32c3dev` build.
+
 ## Release Files
 
 | File | Purpose |
