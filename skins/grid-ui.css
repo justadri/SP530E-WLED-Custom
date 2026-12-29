@@ -1,0 +1,434 @@
+/*
+ * Grid UI - custom CSS for WLED
+ *
+ * Install: WLED → Config → User Interface → tick "Enable custom CSS",
+ * then upload this file under "Custom CSS" (it is saved as /skin.css).
+ */
+
+/* ======================================================================
+   SETTINGS — edit these
+   ====================================================================== */
+:root {
+  /* Primary (accent) colour: top bar, selected items, sliders panel, toasts */
+  --accent: #B4703C;
+
+  /* Background: set --bg to ONE of the options below.
+       var(--bg-theme)  this skin's navy (default)
+       var(--bg-dark)   black / dark gray
+       transparent      WLED's own background (theme colour or background image) */
+  --bg-theme: #15212F;
+  --bg-dark: #111111;
+  --bg: var(--bg-theme);
+
+  /* Other colours */
+  --items: #404040;                 /* buttons, list items, inputs */
+  --font-primary: #FFFFFF;
+  --font-secondary: #BBBBBB;
+  --bottom-bg: rgba(0, 0, 0, 0.5);  /* bottom bar and effect sliders panel */
+  --error: #b21;                    /* error toast */
+
+  /* How far below the top the selected effect floats (clears the search box) */
+  --fx-float-top: 62px;
+
+  /* WLED variables this skin overrides */
+  --c-f: var(--font-primary) !important;
+  --c-b: var(--font-secondary) !important;
+  --c-c: var(--font-secondary) !important;
+  --c-d: var(--font-secondary) !important;
+  --n: 3 !important;
+}
+
+/* ======================================================================
+   Colours
+   ====================================================================== */
+body #sliders > div[class],
+body #toast,
+body #top,
+body .lstI.selected {
+  background: var(--accent);
+}
+
+body #Effects > #sliders,
+body #bot {
+  background: var(--bottom-bg);
+}
+
+body .tabcontent {
+  background: var(--bg);
+}
+
+body .tab button.active > p {
+  color: var(--c-f);
+}
+
+/* show the effect flag icons (🎨 ⋮ ▦ ♪ ♫) in colour */
+body .lstIname {
+  filter: none;
+  -webkit-filter: none;
+}
+
+body #toast {
+  padding: 22px 0;
+  width: 30vw;
+  border-radius: 26px;
+  box-shadow: 0 0 14px 0 #000;
+}
+
+body #toast.error {
+  background: var(--error);
+}
+
+body #Segments #segcont .lstI:hover,
+body #fxlist > .lstI:hover,
+body #pallist .lstI:hover,
+body > div[class] input[type=number]:focus,
+body > div[class] input[type=number]:hover,
+body > div[class] input[type=text]:focus,
+body > div[class] input[type=text]:hover {
+  background: var(--items);
+  filter: brightness(130%);
+}
+
+body #Segments #segcont .lstI.selected:hover,
+body #fxlist .lstI.selected:hover,
+html body #pallist .lstI.selected:hover,
+html body .lstI.selected:hover {
+  background: var(--accent);
+  filter: brightness(130%);
+}
+
+body .lstI.selected,
+body .lstI.sticky {
+  box-shadow: 0 0 10px 4px var(--items);
+}
+
+body .checkmark,
+body .lstI,
+body .radiomark,
+body > div[class] input[type=number],
+body > div[class] input[type=text] {
+  background: var(--items);
+  transition: .2s;
+}
+
+body .fnd input[type=text] {
+  filter: brightness(75%);
+}
+
+body .tab button.active {
+  background: var(--items) !important;
+}
+
+/* ======================================================================
+   Layout
+   ====================================================================== */
+body .lstI.selected {
+  bottom: 10px;
+}
+
+body .staytop {
+  top: 10px;
+}
+
+body input[type=range] {
+  margin-top: 2px;
+}
+
+body .sliderdisplay {
+  top: 15px;
+}
+
+body .slider-icon {
+  bottom: 4px;
+}
+
+body #pall {
+  font-size: 21px;
+  margin-top: 10px;
+}
+
+body #pallist .lstI.selected {
+  top: 62px;
+}
+
+body #fxlist > .lstI.sticky,
+body #pallist .lstI.sticky {
+  top: unset;
+}
+
+body #palw {
+  max-width: unset;
+  width: 100%;
+}
+
+body #pallist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 10px;
+  column-gap: 10%;
+  row-gap: 20px;
+}
+
+body #pallist .lstI {
+  margin: 0;
+}
+
+body #Colors {
+  width: 28%;
+}
+
+body #Effects {
+  width: 48%;
+}
+
+body #Segments {
+  width: 24%;
+  padding-left: 4px;
+  padding-right: 36px;
+}
+
+body #modeLabel {
+  font-size: 22px;
+}
+
+body #fxFind {
+  margin: 0 5%;
+  width: 90%;
+  max-width: unset;
+}
+
+body #Effects > #sliders,
+body #fx {
+  margin: 0;
+  max-width: unset;
+}
+
+/* Effect list: buttons wrap in rows and each one is at least as wide as
+   its name plus its flag icons, so nothing gets cut off. Buttons in a row
+   stretch to fill it. */
+body #fxlist {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 25px 2%;
+  padding: 25px 2% 180px;
+}
+
+body #fxlist > .lstI {
+  flex: 1 0 auto;
+  width: auto;
+  max-width: 100%;
+  min-height: 42px;
+  margin: 0;
+}
+
+body #fxlist .lstIcontent {
+  padding-left: 40px;   /* room for the radio button (shown at >= 1920px) */
+  padding-right: 18px;
+}
+
+/* a name too long for the whole column wraps instead of being cut */
+body #fxlist .lstIname {
+  white-space: normal;
+}
+
+/* Selected effect gets its own full-width row and floats: it sticks below
+   the search box when scrolled past, and above the sliders panel when it's
+   further down the list (WLED sets that bottom offset itself), the same way
+   the selected palette does. */
+body #fxlist .lstI.selected {
+  flex-basis: 100%;     /* own row, so it covers the list cleanly while floating */
+  position: sticky;
+  top: var(--fx-float-top);
+  z-index: 1;
+}
+
+/* Effect sliders panel */
+body #Effects > #sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  position: fixed;
+  min-width: 720px;
+  width: calc(49% - 12px);
+  padding-top: 10px;
+  padding-bottom: 1px;
+  border-radius: 26px 26px 0 0;
+}
+
+body #sliders > div[class] {
+  margin-bottom: 10px;
+  max-width: 240px;
+  width: 72%;
+  z-index: 0;
+}
+
+body #sliders > #filters {
+  width: 94%;
+}
+
+body #sliders .sliderwrap {
+  width: 99%;
+}
+
+body .filter.fchkl {
+  text-align: center;
+}
+
+body #sliders > #filters.filter.fade {
+  visibility: unset;
+  opacity: 1;
+  transform: none;
+  height: 26px;
+  padding: 4px 2px;
+}
+
+body #sliders > div > .tooltiptext {
+  bottom: 115%;
+}
+
+body #Effects > #sliders > #fxopt {
+  width: 95%;
+}
+
+/* Presets: slide-out panel on the right */
+body #Presets {
+  position: absolute;
+  right: 0;
+  padding-left: 32px;
+  width: 25%;
+  border-left: 1px solid grey;
+  transform: translateX(calc(100% - 32px));
+  transition: transform .5s;
+  z-index: 2;
+}
+
+body #Presets::before {
+  content: "PRESETS";
+  font-size: 19px;
+  padding: 0 5px;
+  height: 100%;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  position: absolute;
+  left: 0;
+}
+
+body #Presets:hover {
+  transform: translateX(0);
+}
+
+/* ======================================================================
+   Responsive
+   ====================================================================== */
+@media (max-width: 1024px) {
+  body #Colors,
+  body #Effects,
+  body #Presets,
+  body #Segments {
+    width: calc(100% / var(--n));
+  }
+
+  body #pallist {
+    padding: 10px 5%;
+  }
+
+  body #fxFind {
+    width: unset;
+    margin: 0 auto auto;
+  }
+
+  body #fxlist {
+    gap: 20px 4%;
+    padding: 10px 5% 250px;
+  }
+
+  body #Effects > #sliders {
+    grid-template-columns: 1fr;
+    min-width: 290px;
+    width: 100vw;
+    left: 100vw;
+  }
+
+  body #Presets {
+    position: relative;
+    left: 0;
+    border: none;
+    transition: none;
+    transform: translateX(0);
+  }
+
+  body #Presets::before {
+    content: none;
+  }
+
+  body #Presets:hover {
+    transform: none;
+  }
+
+  body #toast {
+    width: 70vw;
+  }
+}
+
+@media (max-width: 1919px) {
+  body #fxlist .radiomark {
+    display: none;
+  }
+
+  body #fxlist .lstIcontent {
+    padding-left: 18px;
+  }
+}
+
+@media (min-width: 1024px) {
+  body #sliders .slider {
+    padding-right: 64px;
+  }
+
+  body #sliders .sliderwrap {
+    left: 32px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1490px) {
+  body #Effects > #sliders {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "filter filter"
+      "slider2 slider3"
+      "slider4 slider5"
+      "slider6 slider7";
+    min-width: unset;
+  }
+
+  body #sliders > div[class]:first-child  { grid-area: filter; }
+  body #sliders > div[class]:nth-child(2) { grid-area: slider2; }
+  body #sliders > div[class]:nth-child(3) { grid-area: slider3; }
+  body #sliders > div[class]:nth-child(4) { grid-area: slider4; }
+  body #sliders > div[class]:nth-child(5) { grid-area: slider5; }
+  body #sliders > div[class]:nth-child(6) { grid-area: slider6; }
+  body #sliders > div[class]:nth-child(7) { grid-area: slider7; }
+}
+
+/* ======================================================================
+   Info page banner
+   ====================================================================== */
+body #kv:after {
+  content: "Grid UI - custom CSS for WLED";
+  font-size: 24px;
+  color: var(--accent);
+  background-image: -webkit-linear-gradient(125deg, #f2291b, #f7db25, #84f527);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: 3s linear infinite hue;
+}
+
+body #kv table {
+  padding-bottom: 12px;
+}
+
+@keyframes hue {
+  from { -webkit-filter: hue-rotate(0deg); }
+  to   { -webkit-filter: hue-rotate(-360deg); }
+}
