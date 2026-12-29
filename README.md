@@ -125,7 +125,7 @@ To customize, edit the **SETTINGS** block at the top of the file before uploadin
 - `--accent`: the primary colour (default orange `#B4703C`).
 - `--bg`: the background. `var(--bg-theme)` is the skin's navy, `var(--bg-dark)` is near-black, and `transparent` shows WLED's own background.
 - `--pin-segments` / `--pin-presets`: `0` collapses the panel to an edge strip that slides out on hover and stays out while you're typing in it; `1` pins it open as its own column.
-- `--slider-cols`: effect sliders per row (default 2). Sliders are packed from the bottom row up, so an effect's unused sliders leave no gaps.
+- `--slider-cols`: effect sliders per row, `2` (default) or `3`. Sliders keep their normal order and sit at the bottom of the screen; an effect's unused sliders leave no gaps, and a partly filled row goes at the top, centred.
 
 ---
 

@@ -38,8 +38,8 @@
   --pin-segments: 0;
   --pin-presets: 0;
 
-  /* Effect sliders per row (packed from the bottom up; drops to 1 per row
-     when the panel is narrow) */
+  /* Effect sliders per row: 2 or 3 (drops to 1 per row when the panel is
+     narrow). A partly filled row goes at the top, centred. */
   --slider-cols: 2;
 
   /* How far below the top the selected effect floats (clears the search box) */
@@ -263,14 +263,17 @@ body #fxlist .lstI.selected {
   z-index: 1;
 }
 
-/* Effect sliders panel: sliders are packed from the bottom row up with no
-   gaps for sliders an effect doesn't use (WLED hides those); with an odd
-   count, the spare space is in the top row. The effect options pill
-   (checkboxes) is sized and packed like a slider, after the sliders. */
+/* Effect sliders panel: sits at the bottom of the screen, sliders in their
+   normal order (left to right, top to bottom) with no gaps for sliders an
+   effect doesn't use (WLED hides those). When the count doesn't fill the
+   rows, the spare space goes in the top row and its sliders are centred.
+   The effect options pill (checkboxes) is sized and packed like a slider,
+   after the sliders. */
 body #Effects > #sliders {
+  --slot: calc((100% - (var(--slider-cols) - 1) * 12px) / var(--slider-cols));
   display: flex;
-  flex-wrap: wrap-reverse;
-  justify-content: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
   gap: 10px 12px;
   container-type: inline-size;
   position: fixed;
@@ -283,7 +286,7 @@ body #Effects > #sliders {
 
 body #sliders > .slider,
 body #sliders > #fxopt {
-  flex: 0 0 calc((100% - (var(--slider-cols) - 1) * 12px) / var(--slider-cols));
+  flex: 0 0 var(--slot);
   box-sizing: border-box;
   width: auto;
   max-width: none;
@@ -305,10 +308,40 @@ body #sliders > #fxopt.fade {
   display: none;   /* no options: don't leave an empty slot */
 }
 
+/* Partly filled top row: the first one or two shown items get side margins
+   that centre them and push the rest onto the next rows. Shown items are
+   sliders without .hide and the options pill without .fade. */
+@container style(--slider-cols: 2) {
+  /* odd count: the first item sits alone, centred */
+  body #sliders > :nth-child(1 of .slider:not(.hide), #fxopt:not(.fade)):nth-last-child(2n+1 of .slider:not(.hide), #fxopt:not(.fade)) {
+    margin-left: calc((var(--slot) + 12px) / 2);
+    margin-right: calc((var(--slot) + 12px) / 2);
+  }
+}
+
+@container style(--slider-cols: 3) {
+  /* 1 left over: the first item sits alone, centred */
+  body #sliders > :nth-child(1 of .slider:not(.hide), #fxopt:not(.fade)):nth-last-child(3n+1 of .slider:not(.hide), #fxopt:not(.fade)) {
+    margin-left: calc(var(--slot) + 12px);
+    margin-right: calc(var(--slot) + 12px);
+  }
+
+  /* 2 left over: the first two sit together, centred */
+  body #sliders > :nth-child(1 of .slider:not(.hide), #fxopt:not(.fade)):nth-last-child(3n+2 of .slider:not(.hide), #fxopt:not(.fade)) {
+    margin-left: calc((var(--slot) + 12px) / 2);
+  }
+
+  body #sliders > :nth-child(2 of .slider:not(.hide), #fxopt:not(.fade)):nth-last-child(3n+1 of .slider:not(.hide), #fxopt:not(.fade)) {
+    margin-right: calc((var(--slot) + 12px) / 2);
+  }
+}
+
+/* narrow panel: one per row */
 @container (max-width: 520px) {
   body #sliders > .slider,
   body #sliders > #fxopt {
     flex-basis: 100%;
+    margin: 0 !important;
   }
 }
 
