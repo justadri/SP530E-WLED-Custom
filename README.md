@@ -132,6 +132,8 @@ WLED_REPO=justadri/SP530E-WLED-Custom pio run -e sp530e
 
 [`skins/grid-ui.css`](skins/grid-ui.css) is a custom CSS skin for the WLED web UI's PC mode (kept down to 768px wide; WLED itself switches to the swipe layout below 1024px), based on [Grid UI for WLED](https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719) by JokerGTS. It lays the effects and palettes out as rows of buttons sized to fit each name (and an effect's icons), floats the selected effect, and turns Segments and Presets into side panels that slide out from the right edge.
 
+![Grid UI Custom CSS](skins/wled-grid-ui.png)
+
 To install: **Config** → **User Interface** → tick **Enable custom CSS**, then upload the file under **Custom CSS**. WLED stores it as `/skin.css`.
 
 To customize, edit the **SETTINGS** block at the top of the file before uploading:
