@@ -145,10 +145,10 @@ To customize, edit the **SETTINGS** block at the top of the file before uploadin
 
 ## License
 
-- **This repository** (build workflow, `platformio_override.ini`, docs): [EUPL-1.2](LICENSE), the same licence as WLED.
+- **This repository** (build workflow, `platformio_override.ini`, skin changes, docs): [EUPL-1.2](LICENSE), the same licence as WLED. The one exception is the original Grid UI CSS, below.
 - **Release binaries** are compiled, unmodified [WLED](https://github.com/wled/WLED), licensed under the [EUPL v1.2 or later](https://github.com/wled/WLED/blob/main/LICENSE). Each release's notes link the exact upstream tag the binaries were built from, which is their corresponding source.
-- The build workflow is derived from [patrick3399/SP530E-WLED-Custom](https://github.com/patrick3399/SP530E-WLED-Custom), which does not state a licence; patrick3399's original portions remain © patrick3399.
-- `skins/grid-ui.css` is derived from JokerGTS's [Grid UI for WLED](https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719) gist, which does not state a licence; JokerGTS's original portions remain © JokerGTS.
+- The build workflow is derived from [patrick3399/SP530E-WLED-Custom](https://github.com/patrick3399/SP530E-WLED-Custom), used and released here under the EUPL-1.2 with [patrick3399's permission](https://github.com/patrick3399/SP530E-WLED-Custom/issues/8#issuecomment-8216425913).
+- `skins/grid-ui.css` is derived from JokerGTS's [Grid UI for WLED](https://gist.github.com/JokerGTS/eafdbd50586b341602d5943ee72f0719) gist, which does not state a licence. JokerGTS's original portions remain © JokerGTS and are not covered by the EUPL; the changes made in this repository are EUPL-1.2.
 
 ---
 
